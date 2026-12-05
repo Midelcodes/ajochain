@@ -4,7 +4,10 @@
  *
  *   npm run demo -- proof                    circle 10 on Base: Ada and Bola, everyone pays
  *   npm run demo -- main [--skip dayo:1]     circle 1 on Base + Unichain; --skip makes a member miss a round
- *   npm run demo -- reputation [--send]      Dayo tries to join circle 2 on Base (expects HasDefaults)
+ *   npm run demo -- reputation               Dayo tries to join circle 2 on Base (expects HasDefaults)
+ *   npm run demo -- prepare clean            one-off setup for the recorded run: mint + approve for every wallet
+ *   npm run demo -- clean --skip dayo:1      the recorded run: circle 3 (fresh wallets, 90 s rounds), then Dayo
+ *                                            is refused and Efe accepted by circle 4, which shares its reputation
  *   npm run demo -- status <plan>            print the circle's state
  *   npm run demo -- recover-round <plan> <round> [--skip a,b] <originTx...>
  *                                            rebuild a settled round's record from its origin txs and events
@@ -17,7 +20,6 @@ import {
   CIRCLES,
   DEBT_ABI,
   GRACE_SECONDS,
-  ROUND_DURATION,
   CALLBACK_PROXY,
   CONTRIBUTION,
   HOME,
@@ -26,14 +28,16 @@ import {
   collateralFor,
   pub,
   sleep,
+  addressUrl,
   txUrl,
+  useWalletSet,
   wallet,
   type ChainKey,
   type CirclePlan,
   type DestKey,
   type MemberName,
 } from "./lib/config.js";
-import { abi, loadDeployments, requireAddress, vaultOf } from "./lib/contracts.js";
+import { abi, loadDeployments, reputationOf, requireAddress, vaultOf } from "./lib/contracts.js";
 import { blockOf, blockTime, findEvent, type Args } from "./lib/observe.js";
 import { latestRun, saveRun, timings, writeReports, type LoopStep, type Run, type TxRef } from "./lib/report.js";
 
@@ -43,6 +47,8 @@ const MIN_MEMBER_GAS = parseEther("0.0002");
 const POLL_MS = 3_000;
 const CALLBACK_TIMEOUT_S = 300;
 const PHASE_ACTIVE = 1;
+/** Fixed gas for gate joins, so a join that will revert is still sent and visible on-chain. */
+const GATE_JOIN_GAS = 250_000n;
 
 const d = loadDeployments();
 const reactive = requireAddress(d.lasna.AjoReactive, "AjoReactive");
@@ -144,7 +150,7 @@ async function prepareMembers(id: bigint, members: readonly MemberName[]): Promi
 }
 
 async function joinPhase(id: bigint, slots: readonly DestKey[], members: readonly MemberName[]): Promise<LoopStep> {
-  console.log("\nJoin");
+  banner("Members join on their home chains; the roster fills on Lasna");
   const from = await startBlocks(slots);
   const origins: TxRef[] = [];
   for (const m of members) {
@@ -170,7 +176,7 @@ async function joinPhase(id: bigint, slots: readonly DestKey[], members: readonl
 
 async function roundPhase(id: bigint, slots: readonly DestKey[], members: readonly MemberName[], round: bigint,
   skip?: { member: MemberName; round: bigint }): Promise<LoopStep> {
-  console.log(`\nRound ${round}`);
+  banner(`Round ${round}: ${skip?.round === round ? `${cap(skip.member)} does not pay` : "everyone pays"}`);
   await checkHealth(id, slots);
   const from = await startBlocks(slots);
   const origins: TxRef[] = [];
@@ -222,38 +228,65 @@ async function collectRound(id: bigint, slots: readonly DestKey[], round: bigint
   return step;
 }
 
-async function reputationDemo(send: boolean): Promise<void> {
-  const id = CIRCLES.reputation.id;
-  const vault = vaultOf(d, "base", id);
+/** Mint and approve so `who` can join a gate vault (an unregistered circle sharing a reputation contract). */
+async function prepareGate(plan: CirclePlan, who: MemberName[]): Promise<void> {
+  const vault = vaultOf(d, "base", CIRCLES[plan].id);
   const token = requireAddress(d.base.MockUSDC, "MockUSDC on base");
-  const dayo = account("dayo").address;
-  const record = await pub("base").readContract({ address: requireAddress(d.base.AjoReputation, "AjoReputation"),
-    abi: abi.reputation, functionName: "defaults", args: [dayo] });
-  console.log(`Dayo's default record on Base: ${record}`);
-  const balance = (await pub("base").readContract({ address: token, abi: abi.token, functionName: "balanceOf", args: [dayo] })) as bigint;
-  if (balance < collateralFor(4)) await act("base", "dayo", token, "faucet");
-  await act("base", "dayo", token, "approve", [vault, 2n ** 256n - 1n]);
+  const need = collateralFor(CIRCLES[plan].members.length);
+  for (const m of who) {
+    const address = account(m).address;
+    const balance = (await pub("base").readContract({ address: token, abi: abi.token, functionName: "balanceOf", args: [address] })) as bigint;
+    if (balance < need) await act("base", m, token, "faucet");
+    const allowance = (await pub("base").readContract({ address: token, abi: abi.token, functionName: "allowance", args: [address, vault] })) as bigint;
+    if (allowance < need) await act("base", m, token, "approve", [vault, 2n ** 256n - 1n]);
+  }
+}
 
-  try {
-    await pub("base").simulateContract({ address: vault, abi: abi.circle, functionName: "join", account: account("dayo") });
-    console.log("  join would succeed: Dayo has no default record on Base yet");
-  } catch (err) {
-    const revert = err instanceof BaseError ? err.walk((e) => e instanceof ContractFunctionRevertedError) : undefined;
-    const data = (revert as ContractFunctionRevertedError | undefined)?.data;
-    console.log(`  join reverts: ${data?.errorName}(${data?.args?.join(", ")})`);
-  }
-  if (send) {
-    const w = wallet("base", "dayo");
-    const hash: Hex = await w.writeContract({ address: vault, abi: abi.circle, functionName: "join", gas: 200_000n, chain: w.chain, account: w.account });
-    const receipt = await pub("base").waitForTransactionReceipt({ hash });
-    const time = await blockTime("base", receipt.blockNumber);
-    console.log(`  on-chain attempt: ${receipt.status} ${txUrl("base", hash)}`);
-    const attempt: TxRef = { chain: "base", hash, time, member: "dayo",
-      note: `(${receipt.status}: HasDefaults(${record}))` };
-    saveRun({ plan: "reputation", circleId: id.toString(), startedAt: new Date().toISOString(),
-      steps: [{ label: "Dayo joins circle 2 on Base after defaulting in circle 1", origins: [attempt], callbacks: [] }] });
-    writeReports();
-  }
+/** `who` tries to join a gate vault on Base. The tx is sent even if it will revert, so the outcome is on-chain. */
+async function gateJoin(plan: CirclePlan, who: MemberName): Promise<LoopStep> {
+  const { id, reputation } = CIRCLES[plan];
+  const vault = vaultOf(d, "base", id);
+  const record = (await pub("base").readContract({ address: reputationOf(d, "base", reputation), abi: abi.reputation,
+    functionName: "defaults", args: [account(who).address] })) as bigint;
+  console.log(`  ${cap(who)} has ${record} default(s) on Base's reputation contract`);
+
+  const w = wallet("base", who);
+  const hash: Hex = await w.writeContract({ address: vault, abi: abi.circle, functionName: "join", gas: GATE_JOIN_GAS,
+    chain: w.chain, account: w.account });
+  const receipt = await pub("base").waitForTransactionReceipt({ hash });
+  const time = await blockTime("base", receipt.blockNumber);
+  const outcome = receipt.status === "success" ? "accepted" : `rejected, HasDefaults(${record})`;
+  console.log(`  ${who.padEnd(5)} join       ${txUrl("base", hash)}  ${outcome}`);
+  return {
+    label: `${cap(who)} joins circle ${id} on Base: ${outcome}`,
+    origins: [{ chain: "base", hash, time, member: who, note: `(${outcome})` }],
+    callbacks: [],
+  };
+}
+
+async function reputationDemo(): Promise<void> {
+  await prepareGate("reputation", ["dayo"]);
+  const step = await gateJoin("reputation", "dayo");
+  saveRun({ plan: "reputation", circleId: CIRCLES.reputation.id.toString(), startedAt: new Date().toISOString(), steps: [step] });
+  writeReports();
+}
+
+/** One-off setup before recording: gas checks, mint and approve for the circle and its gate vault. */
+async function prepare(plan: "clean"): Promise<void> {
+  useWalletSet(CIRCLES[plan].walletSet);
+  const { id, slots, members } = CIRCLES[plan];
+  await checkHealth(id, slots);
+  await prepareMembers(id, members);
+  await prepareGate("cleanGate", ["dayo", "efe"]);
+  console.log("\nReady. Every wallet has gas, mUSDC and approvals.");
+}
+
+function banner(text: string): void {
+  console.log(`\n=== ${text} ===`);
+}
+
+function cap(name: string): string {
+  return name[0].toUpperCase() + name.slice(1);
 }
 
 async function status(plan: CirclePlan): Promise<void> {
@@ -262,12 +295,13 @@ async function status(plan: CirclePlan): Promise<void> {
     const s = await stateOf(chain, vaultOf(d, chain, id));
     console.log(`${chain}: phase ${s.phase}, round ${s.round}, deadline ${s.deadline}`);
   }
-  if (plan !== "reputation") await checkHealth(id, slots).then(() => console.log("health: ok"));
+  if (CIRCLES[plan].registered) await checkHealth(id, slots).then(() => console.log("health: ok"));
 }
 
 /** Rebuilds the record of a round that settled while the runner was not recording it (e.g. after an RPC error). */
 async function recoverRound(plan: CirclePlan, round: bigint, defaulters: MemberName[], hashes: Hex[]): Promise<void> {
-  const { id, slots } = CIRCLES[plan];
+  const { id, slots, roundDuration } = CIRCLES[plan];
+  useWalletSet(CIRCLES[plan].walletSet);
   const run = latestRun(plan);
   const prevLabel = round === 0n ? "Roster" : `Round ${round - 1n}:`;
   const prevIndex = run?.steps.findIndex((s) => s.label.startsWith(prevLabel)) ?? -1;
@@ -286,7 +320,7 @@ async function recoverRound(plan: CirclePlan, round: bigint, defaulters: MemberN
   const from = { lasna: await blockOf("lasna", prev.lasna.hash) } as Record<ChainKey, bigint>;
   for (const cb of prev.callbacks) from[cb.chain] = await blockOf(cb.chain, cb.hash);
   // On Lasna the next deadline is the settling block's timestamp + roundDuration.
-  const missed = defaulters.length ? { members: defaulters, deadline: BigInt(prev.lasna.time) + ROUND_DURATION } : undefined;
+  const missed = defaulters.length ? { members: defaulters, deadline: BigInt(prev.lasna.time) + roundDuration } : undefined;
 
   const step = await collectRound(id, slots, round, origins, from, missed);
   run.steps.splice(prevIndex + 1, 0, step);
@@ -310,7 +344,8 @@ async function chainOfTx(slots: readonly DestKey[], hash: Hex): Promise<DestKey>
 
 async function main() {
   const [command, ...rest] = process.argv.slice(2);
-  if (command === "reputation") return reputationDemo(rest.includes("--send"));
+  if (command === "reputation") return reputationDemo();
+  if (command === "prepare") return prepare(rest[0] as "clean");
   if (command === "status") return status(rest[0] as CirclePlan);
   if (command === "recover-round") {
     const [plan, round, ...more] = rest;
@@ -319,9 +354,12 @@ async function main() {
     const hashes = more.filter((h, i) => h.startsWith("0x") && i !== skipAt + 1) as Hex[];
     return recoverRound(plan as CirclePlan, BigInt(round), defaulters, hashes);
   }
-  if (command !== "proof" && command !== "main") throw new Error("Usage: npm run demo -- <proof|main|reputation|status>");
+  if (command !== "proof" && command !== "main" && command !== "clean") {
+    throw new Error("Usage: npm run demo -- <proof|main|clean|prepare|reputation|status|recover-round>");
+  }
 
-  const { id, slots, members } = CIRCLES[command];
+  const { id, slots, members, walletSet, roundDuration } = CIRCLES[command];
+  useWalletSet(walletSet);
   const skipArg = rest[rest.indexOf("--skip") + 1];
   const skip = rest.includes("--skip")
     ? { member: skipArg.split(":")[0] as MemberName, round: BigInt(skipArg.split(":")[1]) }
@@ -336,6 +374,10 @@ async function main() {
     writeReports();
   };
 
+  console.log(`Circle ${id}: ${members.length} members on ${slots.join(" + ")}, ${Number(CONTRIBUTION) / 1e6} mUSDC per round, ` +
+    `${Number(collateralFor(members.length)) / 1e6} mUSDC collateral, ${roundDuration} s rounds + ${GRACE_SECONDS} s grace`);
+  console.log(`Collector: AjoReactive on Lasna ${addressUrl("lasna", reactive)}`);
+
   try {
     await checkHealth(id, slots);
     await prepareMembers(id, members);
@@ -347,7 +389,14 @@ async function main() {
       run.steps.push(await roundPhase(id, slots, members, r, skip));
       persist();
     }
-    console.log("\nCircle complete. Loop hashes in docs/LOOP_TXS.md, timings in docs/LATENCY.md");
+    if (command === "clean") {
+      banner(`Reputation: circle ${CIRCLES.cleanGate.id} on Base shares this circle's reputation contract`);
+      await prepareGate("cleanGate", ["dayo", "efe"]);
+      run.steps.push(await gateJoin("cleanGate", "dayo"));
+      run.steps.push(await gateJoin("cleanGate", "efe"));
+      persist();
+    }
+    console.log("\nDone. Loop hashes in docs/LOOP_TXS.md, timings in docs/LATENCY.md");
   } finally {
     if (run.steps.length) persist();
   }

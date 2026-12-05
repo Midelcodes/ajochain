@@ -80,7 +80,7 @@ Build order: contracts support 2 chains from the start (same AjoCircle deployed 
   - CRON10 topic0 = `0x04463f7c1651e6b9774d7f85c85bb94654e3c46ca79b0c16fb16d4183307b687` (about 10 s).
   - CRON100 topic0 = `0xb49937fb8970e19fd46d48f7e3fb00d659deac0347f79cd7cb542f0fc1503c70` (about 2 min).
 - Networks:
-  - Reactive Lasna: chain `5318007`, RPC `https://lasna-rpc.rnk.dev/` (alt `https://lasna-omni-rpc.rnk.dev`), explorer `https://lasna.reactscan.net` (alt `https://lasna-omni.reactscan.net`), currency lREACT.
+  - Reactive Lasna: chain `5318007`, RPC `https://lasna-rpc.rnk.dev/` (alt `https://lasna-omni-rpc.rnk.dev`, which did not resolve in DNS on 2026-12-05), explorer `https://lasna.reactscan.net` (alt `https://lasna-omni.reactscan.net`), currency lREACT.
   - Base Sepolia: chain `84532`, callback proxy `0x476F44b11F5C942c58f4c8E3d0300E5710743585`. Blocks every 200 ms: use timestamps, never block counts, for timers and deadlines.
   - Unichain Sepolia: chain `1301`, callback proxy `0x775c9B990ADe401060B78D0e98684eEf8d2466C1`.
   - Proxies taken from https://dev.reactive.network/origins-and-destinations. Before deploying, confirm with `cast code` that each has code.

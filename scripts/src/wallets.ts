@@ -20,6 +20,12 @@ const WALLETS = [
   { name: "BOLA", role: "member, home Base Sepolia" },
   { name: "CHIDI", role: "member, home Unichain Sepolia" },
   { name: "DAYO", role: "member, home Unichain Sepolia" },
+  // Fresh set for the recorded circle 3: nobody carries a default record from earlier runs.
+  { name: "CLEAN_ADA", role: "circle 3 member, home Base Sepolia" },
+  { name: "CLEAN_BOLA", role: "circle 3 member, home Base Sepolia" },
+  { name: "CLEAN_CHIDI", role: "circle 3 member, home Unichain Sepolia" },
+  { name: "CLEAN_DAYO", role: "circle 3 member, home Unichain Sepolia (also joins on Base)" },
+  { name: "CLEAN_EFE", role: "newcomer with no defaults, home Base Sepolia" },
 ] as const;
 
 /** Sets KEY=value in the env text, replacing an existing line or appending a new one. */

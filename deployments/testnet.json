@@ -6,21 +6,27 @@
     "circles": {
       "1": "0xd883fa4471358febd03a35185364f69230768791",
       "2": "0x78bcc0cd9c74e678c138e68c29d5d3995a91d60b",
+      "3": "0x9846c37043883b435bbfafd0932c40f46edff79e",
+      "4": "0xc03c21a98ed68c63ea936771fb4ca5650d451050",
       "10": "0x65d5fa055fb9a97ab0acfd7db2dc881f98bb4c29"
     },
     "MockUSDC": "0x3b845db881c5517fa8a02529521a5513e6495dcd",
-    "AjoReputation": "0x3d87a4a45f37cc5f49fb4d1a9cd1a1f68bc3f983"
+    "AjoReputation": "0x3d87a4a45f37cc5f49fb4d1a9cd1a1f68bc3f983",
+    "AjoReputationClean": "0x5b76a50c09acce799688fe309aa29441e1b4d237"
   },
   "unichain": {
     "circles": {
-      "1": "0x65d5fa055fb9a97ab0acfd7db2dc881f98bb4c29"
+      "1": "0x65d5fa055fb9a97ab0acfd7db2dc881f98bb4c29",
+      "3": "0xabeae7288d5be06f1bbc3f881b32a3935a5184aa"
     },
     "MockUSDC": "0x3b845db881c5517fa8a02529521a5513e6495dcd",
-    "AjoReputation": "0x3d87a4a45f37cc5f49fb4d1a9cd1a1f68bc3f983"
+    "AjoReputation": "0x3d87a4a45f37cc5f49fb4d1a9cd1a1f68bc3f983",
+    "AjoReputationClean": "0xd883fa4471358febd03a35185364f69230768791"
   },
   "registered": [
     "10",
-    "1"
+    "1",
+    "3"
   ],
   "txs": {
     "deploy AjoReactive on lasna": {
@@ -62,6 +68,42 @@
     "addWriter base circle 2": {
       "chain": "base",
       "hash": "0xe80d48532d59205fe40d7cbbca9463ce48ab86717be89451c54b11d4a8c5616d"
+    },
+    "deploy AjoReputation (clean) on base": {
+      "chain": "base",
+      "hash": "0xcf3e1c08c55bbba2338b9cc468ffb258fa01afa5db4e4addf2b98da92809d21e"
+    },
+    "deploy AjoCircle 3 on base": {
+      "chain": "base",
+      "hash": "0x52b4a26c70e00e0aa015cfea06f7a1bf3f494fd5365b8bf585faff1809e7c37d"
+    },
+    "addWriter base circle 3": {
+      "chain": "base",
+      "hash": "0x359ecc27ae406171e6a09d16b4d11ba82e25449a5131e5965b1cc13309395df3"
+    },
+    "deploy AjoReputation (clean) on unichain": {
+      "chain": "unichain",
+      "hash": "0xac80ba993df3e54640fbc609de8c750d0993f99fc981694d563674ece547155a"
+    },
+    "deploy AjoCircle 3 on unichain": {
+      "chain": "unichain",
+      "hash": "0xd00bf742a84f7c355cec7104247faee6a1de61a5db8ddf83e2cef2c22e862816"
+    },
+    "addWriter unichain circle 3": {
+      "chain": "unichain",
+      "hash": "0x99171e4db3225777b5123ac47221a651c54d0a133f8b5bafbe62cbb52712b73c"
+    },
+    "registerCircle 3": {
+      "chain": "lasna",
+      "hash": "0x080384815d75f8d176ad3517dcf5957392ea3f0a10f7ef3b885b77c957b61284"
+    },
+    "deploy AjoCircle 4 on base": {
+      "chain": "base",
+      "hash": "0x16ef7dd55be5eeb54fb0c70720096fa23705f0170b919b02a1c399907194eb97"
+    },
+    "addWriter base circle 4": {
+      "chain": "base",
+      "hash": "0x0096200718568c874dc574e7ba05719fd66d42ece0ef73089d8a34e1251e0df5"
     }
   }
 }

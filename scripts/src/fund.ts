@@ -3,12 +3,13 @@
  *
  *   npm run fund -- members [eth] [chain]      gas for each member on their home chain (default 0.002 ETH)
  *   npm run fund -- dayo-base [eth]            gas for Dayo on Base, for the circle 2 rejection demo
+ *   npm run fund -- clean [eth]                gas for the fresh circle 3 wallets (+ Dayo and Efe on Base)
  *   npm run fund -- vault <chain> <id> <eth>   top up a vault's callback-fee float
  *   npm run fund -- reactive <lREACT>          top up AjoReactive on Lasna
  *   npm run fund -- lreact <eth>               buy lREACT: send Base Sepolia ETH to the Lasna faucet (1 ETH = 100)
  */
 import { formatEther, parseEther, type Address } from "viem";
-import { HOME, account, pub, txUrl, wallet, type ChainKey, type DestKey, type MemberName } from "./lib/config.js";
+import { HOME, account, pub, txUrl, useWalletSet, wallet, type ChainKey, type DestKey, type MemberName } from "./lib/config.js";
 import { loadDeployments, requireAddress, vaultOf } from "./lib/contracts.js";
 
 const LREACT_FAUCET: Address = "0x2afaFD298b23b62760711756088F75B7409f5967";
@@ -44,6 +45,15 @@ async function main() {
       }
       break;
     }
+    case "clean": {
+      useWalletSet("clean");
+      const target = parseEther(args[0] ?? "0.002");
+      for (const name of ["ada", "bola", "chidi", "dayo", "efe"] as MemberName[]) {
+        await topUp(HOME[name], account(name).address, target, `${name} (clean)`);
+      }
+      await topUp("base", account("dayo").address, target / 2n, "dayo (clean, Base)");
+      break;
+    }
     case "dayo-base":
       await topUp("base", account("dayo").address, parseEther(args[0] ?? "0.001"), "dayo (Base)");
       break;
@@ -62,7 +72,7 @@ async function main() {
       break;
     }
     default:
-      throw new Error("Usage: npm run fund -- <members|dayo-base|vault|reactive|lreact> ...");
+      throw new Error("Usage: npm run fund -- <members|clean|dayo-base|vault|reactive|lreact> ...");
   }
 }
 

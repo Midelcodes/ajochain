@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { Abi, Address, Hex } from "viem";
-import { CALLBACK_PROXY, ROOT, addressUrl, txUrl, type ChainKey, type DestKey } from "./config.js";
+import { CALLBACK_PROXY, ROOT, addressUrl, txUrl, type ChainKey, type DestKey, type ReputationKey } from "./config.js";
 
 export type ContractName = "AjoReactive" | "AjoCircle" | "AjoReputation" | "MockUSDC";
 
@@ -25,6 +25,8 @@ export const abi = {
 export interface ChainDeployment {
   MockUSDC?: Address;
   AjoReputation?: Address;
+  /** Fresh reputation contract for the recorded circle 3 (no member carries a default from earlier runs). */
+  AjoReputationClean?: Address;
   /** circleId => AjoCircle vault */
   circles: Record<string, Address>;
 }
@@ -60,6 +62,11 @@ export function requireAddress(value: Address | undefined, what: string): Addres
   return value;
 }
 
+export function reputationOf(d: Deployments, chain: DestKey, key: ReputationKey): Address {
+  const address = key === "clean" ? d[chain].AjoReputationClean : d[chain].AjoReputation;
+  return requireAddress(address, `AjoReputation (${key}) on ${chain}`);
+}
+
 export function vaultOf(d: Deployments, chain: DestKey, circleId: bigint): Address {
   return requireAddress(d[chain].circles[circleId.toString()], `AjoCircle ${circleId} on ${chain}`);
 }
@@ -74,6 +81,7 @@ export function writeAddressesDoc(d: Deployments): void {
   for (const chain of ["base", "unichain"] as const) {
     row(chain, "MockUSDC", d[chain].MockUSDC);
     row(chain, "AjoReputation", d[chain].AjoReputation);
+    row(chain, "AjoReputation (clean, circles 3 and 4)", d[chain].AjoReputationClean);
     for (const [id, address] of Object.entries(d[chain].circles)) row(chain, `AjoCircle (circle ${id})`, address);
   }
   const txs = Object.entries(d.txs).map(

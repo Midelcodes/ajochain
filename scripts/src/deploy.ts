@@ -4,6 +4,8 @@
  *   npm run deploy -- proof        AjoReactive (Lasna) + Base infra + proof vault (circle 10) + register
  *   npm run deploy -- main         Unichain infra + circle 1 vaults on Base and Unichain + register
  *   npm run deploy -- reputation   circle 2 vault on Base, sharing Base's AjoReputation (not registered)
+ *   npm run deploy -- clean        fresh AjoReputation on both chains + circle 3 vaults + register (90 s rounds)
+ *   npm run deploy -- cleanGate    circle 4 vault on Base sharing circle 3's fresh Base AjoReputation
  *
  * Env overrides: REACTIVE_FUNDING (lREACT sent to AjoReactive, default 2), VAULT_FUNDING (ETH per vault,
  * default 0.005).
@@ -13,7 +15,6 @@ import {
   CALLBACK_PROXY,
   CIRCLES,
   GRACE_SECONDS,
-  ROUND_DURATION,
   CONTRIBUTION,
   collateralFor,
   pub,
@@ -22,11 +23,13 @@ import {
   type ChainKey,
   type CirclePlan,
   type DestKey,
+  type ReputationKey,
 } from "./lib/config.js";
 import {
   abi,
   artifact,
   loadDeployments,
+  reputationOf,
   requireAddress,
   saveDeployments,
   writeAddressesDoc,
@@ -76,24 +79,28 @@ async function ensureReactive(): Promise<Address> {
   return d.lasna.AjoReactive;
 }
 
-async function ensureInfra(chain: DestKey): Promise<void> {
+async function ensureInfra(chain: DestKey, reputation: ReputationKey): Promise<void> {
   if (!d[chain].MockUSDC) {
     d[chain].MockUSDC = await deploy(chain, "MockUSDC", []);
     saveDeployments(d);
   }
-  if (!d[chain].AjoReputation) {
+  if (reputation === "v1" && !d[chain].AjoReputation) {
     d[chain].AjoReputation = await deploy(chain, "AjoReputation", []);
+    saveDeployments(d);
+  }
+  if (reputation === "clean" && !d[chain].AjoReputationClean) {
+    d[chain].AjoReputationClean = await deploy(chain, "AjoReputation", [], 0n, `deploy AjoReputation (clean) on ${chain}`);
     saveDeployments(d);
   }
 }
 
-async function ensureVault(chain: DestKey, circleId: bigint, totalMembers: number): Promise<Address> {
+async function ensureVault(chain: DestKey, circleId: bigint, totalMembers: number, repKey: ReputationKey): Promise<Address> {
   const key = circleId.toString();
   if (!d[chain].circles[key]) {
     await ensureProxyHasCode(chain);
     const reactive = requireAddress(d.lasna.AjoReactive, "AjoReactive");
     const token = requireAddress(d[chain].MockUSDC, `MockUSDC on ${chain}`);
-    const reputation = requireAddress(d[chain].AjoReputation, `AjoReputation on ${chain}`);
+    const reputation = reputationOf(d, chain, repKey);
     console.log(`Deploying AjoCircle ${circleId} on ${chain} with ${formatEther(VAULT_FUNDING)} ETH`);
     const args = [CALLBACK_PROXY[chain], reactive, token, reputation, circleId, CONTRIBUTION,
       collateralFor(totalMembers), BigInt(totalMembers)];
@@ -107,7 +114,7 @@ async function ensureVault(chain: DestKey, circleId: bigint, totalMembers: numbe
 }
 
 async function ensureRegistered(plan: CirclePlan): Promise<void> {
-  const { id, slots, members } = CIRCLES[plan];
+  const { id, slots, members, roundDuration } = CIRCLES[plan];
   if (d.registered.includes(id.toString())) return;
   const reactive = requireAddress(d.lasna.AjoReactive, "AjoReactive");
   const chainIds = [0n, 0n];
@@ -118,22 +125,22 @@ async function ensureRegistered(plan: CirclePlan): Promise<void> {
   });
   const n = BigInt(members.length);
   await send("lasna", `registerCircle ${id}`, reactive, abi.reactive, "registerCircle",
-    [id, chainIds, circles, n, ROUND_DURATION, GRACE_SECONDS, n]);
+    [id, chainIds, circles, n, roundDuration, GRACE_SECONDS, n]);
   d.registered.push(id.toString());
   saveDeployments(d);
 }
 
 async function main() {
   const plan = process.argv[2] as CirclePlan | undefined;
-  if (!plan || !(plan in CIRCLES)) throw new Error("Usage: npm run deploy -- <proof|main|reputation>");
+  if (!plan || !(plan in CIRCLES)) throw new Error(`Usage: npm run deploy -- <${Object.keys(CIRCLES).join("|")}>`);
   const { id, slots, members } = CIRCLES[plan];
 
   await ensureReactive();
   for (const chain of slots) {
-    await ensureInfra(chain);
-    await ensureVault(chain, id, members.length);
+    await ensureInfra(chain, CIRCLES[plan].reputation);
+    await ensureVault(chain, id, members.length, CIRCLES[plan].reputation);
   }
-  if (plan !== "reputation") await ensureRegistered(plan);
+  if (CIRCLES[plan].registered) await ensureRegistered(plan);
 
   writeAddressesDoc(d);
   console.log(`\nDone: ${plan}. Addresses in deployments/testnet.json and docs/ADDRESSES.md`);
