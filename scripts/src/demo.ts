@@ -79,7 +79,17 @@ async function act(chain: DestKey, who: MemberName, address: Address, functionNa
   if (receipt.status !== "success") throw new Error(`${who} ${functionName} reverted: ${hash}`);
   const block = await pub(chain).getBlock({ blockNumber: receipt.blockNumber });
   console.log(`  ${who.padEnd(5)} ${functionName.padEnd(10)} ${txUrl(chain, hash)}`);
-  return { chain, hash, time: Number(block.timestamp) };
+  return { chain, hash, time: Number(block.timestamp), member: who };
+}
+
+/** The Lasna reactive tx that recorded each origin tx, found by its event. */
+async function lasnaReactions(origins: TxRef[], eventName: string, args: (member: Address) => Args,
+  fromBlock: bigint): Promise<(TxRef | undefined)[]> {
+  const found: (TxRef | undefined)[] = [];
+  for (const o of origins) {
+    found.push(await findEvent("lasna", reactive, eventName, args(account(o.member as MemberName).address), fromBlock));
+  }
+  return found;
 }
 
 async function stateOf(chain: DestKey, vault: Address): Promise<State> {
@@ -156,6 +166,7 @@ async function joinPhase(id: bigint, slots: readonly DestKey[], members: readonl
   });
   const step: LoopStep = { label: "Roster full -> activate", origins, callbacks: [] };
   step.lasna = await findEvent("lasna", reactive, "CircleActivated", { circleId: id }, from.lasna);
+  step.reactions = await lasnaReactions(origins, "MemberRecorded", (member) => ({ circleId: id, member }), from.lasna);
   for (const chain of slots) {
     const cb = await findEvent(chain, vaultOf(d, chain, id), "CircleActivated", { circleId: id }, from[chain]);
     if (cb) step.callbacks.push(cb);
@@ -196,9 +207,15 @@ async function roundPhase(id: bigint, slots: readonly DestKey[], members: readon
   };
   step.lasna = await findEvent("lasna", reactive, "RoundSettled", { circleId: id, round }, from.lasna,
     (a) => `${["ALL_PAID", "DEADLINE"][Number(a.reason)]}`);
+  step.reactions = await lasnaReactions(origins, "ContributionCounted", (member) => ({ circleId: id, round, member }),
+    from.lasna);
   for (const chain of slots) {
-    const cb = await findEvent(chain, vaultOf(d, chain, id), "PotPaid", { circleId: id, round }, from[chain],
+    const vault = vaultOf(d, chain, id);
+    const cb = await findEvent(chain, vault, "PotPaid", { circleId: id, round }, from[chain],
       (a) => `(${Number(a.amount as bigint) / 1e6} mUSDC to ${String(a.recipient).slice(0, 8)}…)`);
+    const covered = missed ? await findEvent(chain, vault, "DefaultCovered", { circleId: id, round }, from[chain],
+      (a) => `incl. ${Number(a.amount as bigint) / 1e6} mUSDC from ${String(a.member).slice(0, 8)}…'s collateral`) : undefined;
+    if (cb && covered) cb.note = `${cb.note} ${covered.note}`;
     if (cb) step.callbacks.push(cb);
   }
   report(step);
@@ -229,7 +246,13 @@ async function reputationDemo(send: boolean): Promise<void> {
     const w = wallet("base", "dayo");
     const hash: Hex = await w.writeContract({ address: vault, abi: abi.circle, functionName: "join", gas: 200_000n, chain: w.chain, account: w.account });
     const receipt = await pub("base").waitForTransactionReceipt({ hash });
+    const block = await pub("base").getBlock({ blockNumber: receipt.blockNumber });
     console.log(`  on-chain attempt: ${receipt.status} ${txUrl("base", hash)}`);
+    const attempt: TxRef = { chain: "base", hash, time: Number(block.timestamp), member: "dayo",
+      note: `(${receipt.status}: HasDefaults(${record}))` };
+    saveRun({ plan: "reputation", circleId: id.toString(), startedAt: new Date().toISOString(),
+      steps: [{ label: "Dayo joins circle 2 on Base after defaulting in circle 1", origins: [attempt], callbacks: [] }] });
+    writeReports();
   }
 }
 

@@ -9,12 +9,14 @@
         {
           "chain": "base",
           "hash": "0xe74146d2ae02066a108dde387e7fcfa8a1f7ab27d7f56af660a43b7f2b5956dc",
-          "time": 1796468366
+          "time": 1796468366,
+          "member": "ada"
         },
         {
           "chain": "base",
           "hash": "0x457256797453ba38990763de8c02b6c51410d09ad59ea29c1facb2c502d32020",
-          "time": 1796468369
+          "time": 1796468369,
+          "member": "bola"
         }
       ],
       "callbacks": [
@@ -28,7 +30,19 @@
         "chain": "lasna",
         "hash": "0x11bd52366b48b73945202da4e2c105dc667db75a40d1cc75097314a6abaef1a6",
         "time": 1796468368
-      }
+      },
+      "reactions": [
+        {
+          "chain": "lasna",
+          "hash": "0x74318d65e58dbff8504e02923f4ecabcacdbb9ec86c8640f97a1ef060e533459",
+          "time": 1796468366
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x11bd52366b48b73945202da4e2c105dc667db75a40d1cc75097314a6abaef1a6",
+          "time": 1796468368
+        }
+      ]
     },
     {
       "label": "Round 0: last payment -> pot paid",
@@ -36,12 +50,14 @@
         {
           "chain": "base",
           "hash": "0x0487a85508465e1dc9e9e662c7cfe7d7319799e15ffff87ea9899f62619cdab2",
-          "time": 1796468377
+          "time": 1796468377,
+          "member": "ada"
         },
         {
           "chain": "base",
           "hash": "0xea808232558700642122bf79a494f654580f863ad1f3c261fcf7bc493faed321",
-          "time": 1796468379
+          "time": 1796468379,
+          "member": "bola"
         }
       ],
       "callbacks": [
@@ -57,7 +73,19 @@
         "hash": "0x8d844cb20218cfb6032ca6b15dddb774b5ea849bde6836bc467556c0ef5ead30",
         "time": 1796468379,
         "note": "ALL_PAID"
-      }
+      },
+      "reactions": [
+        {
+          "chain": "lasna",
+          "hash": "0x37691a400706d3e6a055083e09423ecff0f0d5aad2e35d2df55440371afa61db",
+          "time": 1796468376
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x8d844cb20218cfb6032ca6b15dddb774b5ea849bde6836bc467556c0ef5ead30",
+          "time": 1796468379
+        }
+      ]
     },
     {
       "label": "Round 1: last payment -> pot paid",
@@ -65,12 +93,14 @@
         {
           "chain": "base",
           "hash": "0x66472e91904b599210aa1a55a69fa8ee8a0970c8947caa82e7f65a630d2aab57",
-          "time": 1796468391
+          "time": 1796468391,
+          "member": "ada"
         },
         {
           "chain": "base",
           "hash": "0x6bf769b421fafdec8f07828ee3d9c06a2df070020a35e1f61ae3328f86c20e45",
-          "time": 1796468394
+          "time": 1796468394,
+          "member": "bola"
         }
       ],
       "callbacks": [
@@ -86,7 +116,19 @@
         "hash": "0xb9c3d620f2663b3baf2a2f32b050ff71b149300ee096e2646ef79a783fab2199",
         "time": 1796468393,
         "note": "ALL_PAID"
-      }
+      },
+      "reactions": [
+        {
+          "chain": "lasna",
+          "hash": "0xff3a807b64beb285a901b0e847736455b0bfe68702966f25a87114d806a5fc32",
+          "time": 1796468391
+        },
+        {
+          "chain": "lasna",
+          "hash": "0xb9c3d620f2663b3baf2a2f32b050ff71b149300ee096e2646ef79a783fab2199",
+          "time": 1796468393
+        }
+      ]
     }
   ]
 }

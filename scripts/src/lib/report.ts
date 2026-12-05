@@ -13,12 +13,15 @@ export interface TxRef {
   /** block timestamp, seconds */
   time: number;
   note?: string;
+  member?: string;
 }
 
 export interface LoopStep {
   label: string;
   /** The origin transaction(s) that triggered the step; the last one is the trigger used for latency. */
   origins: TxRef[];
+  /** reactions[i] is the Lasna reactive tx that recorded origins[i] (MemberRecorded / ContributionCounted). */
+  reactions?: (TxRef | undefined)[];
   /** For deadline-driven steps: the moment the collector was allowed to act (deadline + grace). */
   dueAt?: number;
   lasna?: TxRef;
@@ -105,6 +108,20 @@ export function writeReports(): void {
     }
     loop.push("");
     latency.push("");
+
+    const detailed = run.steps.filter((s) => s.origins.length);
+    if (detailed.length) {
+      loop.push("Every member transaction, and the Lasna reactive tx that recorded it:", "");
+      loop.push("| Step | Member | Origin tx | Lasna tx |", "|---|---|---|---|");
+      for (const step of detailed) {
+        step.origins.forEach((o, i) => {
+          const reaction = step.reactions?.[i];
+          const origin = `${chainName(o.chain)} ${link(o)}${o.note ? ` ${o.note}` : ""}`;
+          loop.push(`| ${step.label} | ${o.member ?? "-"} | ${origin} | ${reaction ? link(reaction) : "-"} |`);
+        });
+      }
+      loop.push("");
+    }
   }
 
   writeFileSync(resolve(ROOT, "docs/LOOP_TXS.md"), loop.join("\n"));
