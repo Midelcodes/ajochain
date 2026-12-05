@@ -1,0 +1,169 @@
+{
+  "video": "raw-demo.webm",
+  "dashboard": "https://ajochain-production.up.railway.app/?circle=3",
+  "steps": [
+    {
+      "name": "load:dashboard",
+      "t": 0
+    },
+    {
+      "name": "view:dashboard",
+      "t": 6.7
+    },
+    {
+      "name": "joins",
+      "t": 30.4
+    },
+    {
+      "name": "activated",
+      "t": 81.2
+    },
+    {
+      "name": "round0",
+      "t": 82.5
+    },
+    {
+      "name": "round0-settled",
+      "t": 176.1
+    },
+    {
+      "name": "round1",
+      "t": 176.1
+    },
+    {
+      "name": "round1-wait",
+      "t": 205.7
+    },
+    {
+      "name": "explore-start",
+      "t": 211.8
+    },
+    {
+      "name": "load:lasna",
+      "t": 211.8
+    },
+    {
+      "name": "view:lasna",
+      "t": 245.4
+    },
+    {
+      "name": "view-end:lasna",
+      "t": 257.4
+    },
+    {
+      "name": "load:base",
+      "t": 257.4
+    },
+    {
+      "name": "view:base",
+      "t": 263.4
+    },
+    {
+      "name": "view-end:base",
+      "t": 276.4
+    },
+    {
+      "name": "explore-end",
+      "t": 276.4
+    },
+    {
+      "name": "load:dashboard",
+      "t": 276.4
+    },
+    {
+      "name": "view:dashboard",
+      "t": 280.7
+    },
+    {
+      "name": "round1-settled",
+      "t": 282.2
+    },
+    {
+      "name": "round2",
+      "t": 282.2
+    },
+    {
+      "name": "round2-settled",
+      "t": 325.3
+    },
+    {
+      "name": "round3",
+      "t": 325.3
+    },
+    {
+      "name": "round3-settled",
+      "t": 376.9
+    },
+    {
+      "name": "gate",
+      "t": 376.9
+    },
+    {
+      "name": "done",
+      "t": 385
+    },
+    {
+      "name": "load:dashboard",
+      "t": 385
+    },
+    {
+      "name": "view:dashboard",
+      "t": 388.6
+    },
+    {
+      "name": "final-members",
+      "t": 388.6
+    },
+    {
+      "name": "final-gate",
+      "t": 396.8
+    },
+    {
+      "name": "load:gate-dayo",
+      "t": 396.8
+    },
+    {
+      "name": "view:gate-dayo",
+      "t": 400.3
+    },
+    {
+      "name": "view-end:gate-dayo",
+      "t": 407.9
+    },
+    {
+      "name": "load:gate-efe",
+      "t": 407.9
+    },
+    {
+      "name": "view:gate-efe",
+      "t": 411.3
+    },
+    {
+      "name": "view-end:gate-efe",
+      "t": 418.7
+    },
+    {
+      "name": "load:dashboard",
+      "t": 418.7
+    },
+    {
+      "name": "view:dashboard",
+      "t": 422.6
+    },
+    {
+      "name": "final-verify",
+      "t": 422.6
+    },
+    {
+      "name": "end",
+      "t": 431.8
+    }
+  ],
+  "txs": {
+    "lasna": "0xa8df74c708540b7a6efdcacd17a37ea7cd60ffbbb146dc324668b5038f509265",
+    "callback-base": "0xa46992e768d3c643eeee505315acdf63e03259daf22ab44f64a0f0fca19ad1b4",
+    "callback-unichain": "0x29912c3425f76d949da2b911838b7f4dc1138a49e55950648ee5e72a72f71a22",
+    "gate-dayo-rejected": "0x30a5cbfd668fcc5a8747ae770eed2c9676b89e6d45171f91ea0bb80ba858a9f9",
+    "gate-efe-accepted": "0x9282a317819bc2979f833a20004bbc5486a3fbe779b8f84daf1dbbaffbd3e517"
+  }
+}

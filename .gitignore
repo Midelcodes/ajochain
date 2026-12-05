@@ -18,3 +18,9 @@ dist/
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Demo video (large binaries; the build inputs steps.json stay tracked)
+docs/video/*.webm
+docs/video/*.mp4
+docs/video/captions/
+docs/video/filter.txt

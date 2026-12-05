@@ -129,6 +129,8 @@ function report(step: LoopStep): void {
   const t = timings(step);
   if (step.lasna) console.log(`  Lasna  react      ${txUrl("lasna", step.lasna.hash)}  (+${t.toLasna} s)`);
   step.callbacks.forEach((c, i) => console.log(`  ${c.chain.padEnd(6)} callback   ${txUrl(c.chain, c.hash)}  (+${t.toCallbacks[i]} s) ${c.note ?? ""}`));
+  if (step.lasna) marker("TX", "lasna", step.lasna.hash);
+  step.callbacks.forEach((c) => marker("TX", `callback-${c.chain}`, c.hash));
 }
 
 // ----------------------------------------------------------------- phases
@@ -151,6 +153,7 @@ async function prepareMembers(id: bigint, members: readonly MemberName[]): Promi
 
 async function joinPhase(id: bigint, slots: readonly DestKey[], members: readonly MemberName[]): Promise<LoopStep> {
   banner("Members join on their home chains; the roster fills on Lasna");
+  marker("STEP", "joins");
   const from = await startBlocks(slots);
   const origins: TxRef[] = [];
   for (const m of members) {
@@ -171,12 +174,14 @@ async function joinPhase(id: bigint, slots: readonly DestKey[], members: readonl
     if (cb) step.callbacks.push(cb);
   }
   report(step);
+  marker("STEP", "activated");
   return step;
 }
 
 async function roundPhase(id: bigint, slots: readonly DestKey[], members: readonly MemberName[], round: bigint,
   skip?: { member: MemberName; round: bigint }): Promise<LoopStep> {
   banner(`Round ${round}: ${skip?.round === round ? `${cap(skip.member)} does not pay` : "everyone pays"}`);
+  marker("STEP", `round${round}`);
   await checkHealth(id, slots);
   const from = await startBlocks(slots);
   const origins: TxRef[] = [];
@@ -194,6 +199,7 @@ async function roundPhase(id: bigint, slots: readonly DestKey[], members: readon
   const missed = skip?.round === round;
   const { deadline } = await stateOf(slots[0], vaultOf(d, slots[0], id));
   const timeout = missed ? Number(deadline + GRACE_SECONDS) - Math.floor(Date.now() / 1000) + CALLBACK_TIMEOUT_S : CALLBACK_TIMEOUT_S;
+  if (missed) marker("STEP", `round${round}-wait`);
   await waitFor(missed ? "the CRON clock to close the round after deadline + grace" : "settleRound() on every vault", timeout,
     async () => {
       for (const chain of slots) if ((await stateOf(chain, vaultOf(d, chain, id))).round <= round) return false;
@@ -225,6 +231,7 @@ async function collectRound(id: bigint, slots: readonly DestKey[], round: bigint
     if (cb) step.callbacks.push(cb);
   }
   report(step);
+  marker("STEP", `round${round}-settled`);
   return step;
 }
 
@@ -257,6 +264,7 @@ async function gateJoin(plan: CirclePlan, who: MemberName): Promise<LoopStep> {
   const time = await blockTime("base", receipt.blockNumber);
   const outcome = receipt.status === "success" ? "accepted" : `rejected, HasDefaults(${record})`;
   console.log(`  ${who.padEnd(5)} join       ${txUrl("base", hash)}  ${outcome}`);
+  marker("TX", `gate-${who}-${receipt.status === "success" ? "accepted" : "rejected"}`, hash);
   return {
     label: `${cap(who)} joins circle ${id} on Base: ${outcome}`,
     origins: [{ chain: "base", hash, time, member: who, note: `(${outcome})` }],
@@ -279,6 +287,11 @@ async function prepare(plan: "clean"): Promise<void> {
   await prepareMembers(id, members);
   await prepareGate("cleanGate", ["dayo", "efe"]);
   console.log("\nReady. Every wallet has gas, mUSDC and approvals.");
+}
+
+/** Machine-readable progress line for scripts/src/record.ts; printed only when DEMO_MARKERS is set. */
+function marker(...parts: string[]): void {
+  if (process.env.DEMO_MARKERS) console.log(`@@${parts.join(" ")}`);
 }
 
 function banner(text: string): void {
@@ -391,11 +404,13 @@ async function main() {
     }
     if (command === "clean") {
       banner(`Reputation: circle ${CIRCLES.cleanGate.id} on Base shares this circle's reputation contract`);
+      marker("STEP", "gate");
       await prepareGate("cleanGate", ["dayo", "efe"]);
       run.steps.push(await gateJoin("cleanGate", "dayo"));
       run.steps.push(await gateJoin("cleanGate", "efe"));
       persist();
     }
+    marker("STEP", "done");
     console.log("\nDone. Loop hashes in docs/LOOP_TXS.md, timings in docs/LATENCY.md");
   } finally {
     if (run.steps.length) persist();
