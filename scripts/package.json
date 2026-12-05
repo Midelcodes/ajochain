@@ -6,7 +6,10 @@
     "wallets": "tsx src/wallets.ts",
     "preflight": "tsx src/preflight.ts",
     "typecheck": "tsc --noEmit",
-    "balances": "tsx src/balances.ts"
+    "balances": "tsx src/balances.ts",
+    "deploy": "tsx src/deploy.ts",
+    "fund": "tsx src/fund.ts",
+    "demo": "tsx src/demo.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
