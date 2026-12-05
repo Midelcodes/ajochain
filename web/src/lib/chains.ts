@@ -22,7 +22,7 @@ export const CHAINS: Record<ChainKey, ChainInfo> = {
     chain: reactiveTestnet,
     name: "Reactive Lasna",
     short: "Lasna",
-    rpcs: ["https://lasna-rpc.rnk.dev/", "https://lasna-omni-rpc.rnk.dev"],
+    rpcs: ["https://lasna-rpc.rnk.dev/"],
     explorer: "https://lasna.reactscan.net",
     rescan: 5n,
   },

@@ -91,3 +91,13 @@ body {
     transition: none !important;
   }
 }
+
+@utility btn-primary {
+  @apply rounded-full bg-accent px-4 py-2 text-sm font-medium text-surface hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40;
+}
+@utility btn-secondary {
+  @apply rounded-full border border-accent px-4 py-2 text-sm font-medium text-accent hover:bg-accent-soft disabled:opacity-50;
+}
+@utility btn-disabled {
+  @apply cursor-not-allowed rounded-full border border-line px-4 py-2 text-sm text-muted;
+}

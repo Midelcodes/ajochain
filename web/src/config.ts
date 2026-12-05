@@ -6,27 +6,26 @@ export const generated = {
     "address": "0x3b845db881c5517fa8a02529521a5513e6495dcd",
     "startBlock": 10007853
   },
-  "chains": {
-    "base": {
-      "token": "0x3b845db881c5517fa8a02529521a5513e6495dcd",
-      "reputation": "0x3d87a4a45f37cc5f49fb4d1a9cd1a1f68bc3f983"
-    },
-    "unichain": {
-      "token": "0x3b845db881c5517fa8a02529521a5513e6495dcd",
-      "reputation": "0x3d87a4a45f37cc5f49fb4d1a9cd1a1f68bc3f983"
-    }
-  },
   "circles": [
     {
-      "id": 10,
-      "plan": "proof",
+      "id": 3,
+      "plan": "clean",
       "registered": true,
-      "size": 2,
+      "size": 4,
       "vaults": [
         {
           "chain": "base",
-          "address": "0x65d5fa055fb9a97ab0acfd7db2dc881f98bb4c29",
-          "startBlock": 67732098
+          "address": "0x9846c37043883b435bbfafd0932c40f46edff79e",
+          "token": "0x3B845db881C5517fa8a02529521a5513e6495DcD",
+          "reputation": "0x5B76a50c09ACcE799688fE309AA29441E1B4D237",
+          "startBlock": 67743839
+        },
+        {
+          "chain": "unichain",
+          "address": "0xabeae7288d5be06f1bbc3f881b32a3935a5184aa",
+          "token": "0x3B845db881C5517fa8a02529521a5513e6495DcD",
+          "reputation": "0xd883FA4471358fEbd03A35185364F69230768791",
+          "startBlock": 69618216
         }
       ]
     },
@@ -39,12 +38,31 @@ export const generated = {
         {
           "chain": "base",
           "address": "0xd883fa4471358febd03a35185364f69230768791",
+          "token": "0x3B845db881C5517fa8a02529521a5513e6495DcD",
+          "reputation": "0x3D87a4A45F37Cc5F49Fb4D1a9Cd1a1f68bC3F983",
           "startBlock": 67735522
         },
         {
           "chain": "unichain",
           "address": "0x65d5fa055fb9a97ab0acfd7db2dc881f98bb4c29",
+          "token": "0x3B845db881C5517fa8a02529521a5513e6495DcD",
+          "reputation": "0x3D87a4A45F37Cc5F49Fb4D1a9Cd1a1f68bC3F983",
           "startBlock": 69616557
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "plan": "proof",
+      "registered": true,
+      "size": 2,
+      "vaults": [
+        {
+          "chain": "base",
+          "address": "0x65d5fa055fb9a97ab0acfd7db2dc881f98bb4c29",
+          "token": "0x3B845db881C5517fa8a02529521a5513e6495DcD",
+          "reputation": "0x3D87a4A45F37Cc5F49Fb4D1a9Cd1a1f68bC3F983",
+          "startBlock": 67732098
         }
       ]
     },
@@ -57,14 +75,35 @@ export const generated = {
         {
           "chain": "base",
           "address": "0x78bcc0cd9c74e678c138e68c29d5d3995a91d60b",
+          "token": "0x3B845db881C5517fa8a02529521a5513e6495DcD",
+          "reputation": "0x3D87a4A45F37Cc5F49Fb4D1a9Cd1a1f68bC3F983",
           "startBlock": 67735945
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "plan": "cleanGate",
+      "registered": false,
+      "size": 4,
+      "vaults": [
+        {
+          "chain": "base",
+          "address": "0xc03c21a98ed68c63ea936771fb4ca5650d451050",
+          "token": "0x3B845db881C5517fa8a02529521a5513e6495DcD",
+          "reputation": "0x5B76a50c09ACcE799688fE309AA29441E1B4D237",
+          "startBlock": 67743957
         }
       ]
     }
   ],
-  "featured": 1,
+  "featured": 3,
   "members": {
     "0x184170e777f530a7d9702db302c7990a8e872590": {
+      "name": "Ada",
+      "home": "base"
+    },
+    "0xd393400cdbead150b8c2222b592048b85d71603f": {
       "name": "Ada",
       "home": "base"
     },
@@ -72,13 +111,29 @@ export const generated = {
       "name": "Bola",
       "home": "base"
     },
+    "0xc34cc203a22d30fb2010d5e7e9ae74e487d1888b": {
+      "name": "Bola",
+      "home": "base"
+    },
     "0xe6f7cfb69b8932f600fe0b52091583d585b0338e": {
+      "name": "Chidi",
+      "home": "unichain"
+    },
+    "0x7e8a2332e071bd263935dec238c3e0a5e2bbb750": {
       "name": "Chidi",
       "home": "unichain"
     },
     "0x4858ff49b4e144768463c8ebe2d8a9d681455d07": {
       "name": "Dayo",
       "home": "unichain"
+    },
+    "0x3f29428913611bbd73601b50710f8c55c2418f7a": {
+      "name": "Dayo",
+      "home": "unichain"
+    },
+    "0xb31e1a696a8c9460ae6aeb2db3d62370fa70a764": {
+      "name": "Efe",
+      "home": "base"
     }
   }
 } as const;

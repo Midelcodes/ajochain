@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Address } from "viem";
 import { circleAbi, reactiveAbi, reputationAbi } from "../abis";
-import { DEST_KEYS, client, destKeyOf, type DestKey } from "../lib/chains";
-import { CHAIN_CONTRACTS, REACTIVE, type CircleCfg } from "../lib/circles";
+import { client, destKeyOf, type DestKey } from "../lib/chains";
+import { REACTIVE, type CircleCfg } from "../lib/circles";
 
 export const POLL_MS = 4_000;
 
@@ -32,7 +32,7 @@ export interface MemberState {
   turn: number;
   paid: boolean;
   collateral: bigint;
-  /** chain => defaults recorded in that chain's AjoReputation */
+  /** chain => defaults recorded in the reputation contract this circle's vault on that chain uses */
   defaults: Partial<Record<DestKey, number>>;
 }
 
@@ -78,15 +78,17 @@ async function readCircle(cfg: CircleCfg): Promise<CircleState> {
   const vaults = await Promise.all(
     cfg.vaults.map(async (v): Promise<VaultState> => {
       const contract = { address: v.address, abi: circleAbi } as const;
+      const contracts = [
+        { ...contract, functionName: "getState" },
+        { ...contract, functionName: "potOf", args: [BigInt(potRound)] },
+        { ...contract, functionName: "contribution" },
+        { ...contract, functionName: "collateral" },
+        ...order.map((m) => ({ ...contract, functionName: "collateralOf", args: [m] })),
+      ];
+      // Mixed function names in one batch: viem cannot type this tuple, so the result shape is asserted below.
       const [state, pot, contribution, collateral, ...held] = (await client(v.chain).multicall({
         allowFailure: false,
-        contracts: [
-          { ...contract, functionName: "getState" },
-          { ...contract, functionName: "potOf", args: [BigInt(potRound)] },
-          { ...contract, functionName: "contribution" },
-          { ...contract, functionName: "collateral" },
-          ...order.map((m) => ({ ...contract, functionName: "collateralOf", args: [m] }) as const),
-        ],
+        contracts: contracts as never,
       })) as unknown as [readonly [number, bigint, bigint, bigint, bigint], bigint, bigint, bigint, ...bigint[]];
       return {
         chain: v.chain,
@@ -103,12 +105,11 @@ async function readCircle(cfg: CircleCfg): Promise<CircleState> {
     }),
   );
 
-  // Reputation is per chain and shared by every vault there, so read it on every chain that has one.
+  // Every member's record on each vault's reputation contract: a default flags the member on both chains.
   const defaults: Partial<Record<DestKey, number[]>> = {};
   await Promise.all(
-    DEST_KEYS.map(async (chain) => {
-      const reputation = CHAIN_CONTRACTS[chain]?.reputation;
-      if (!reputation || order.length === 0) return;
+    cfg.vaults.map(async ({ chain, reputation }) => {
+      if (order.length === 0) return;
       const counts = await client(chain).multicall({
         allowFailure: false,
         contracts: order.map((m) => ({ address: reputation, abi: reputationAbi, functionName: "defaults", args: [m] }) as const),
