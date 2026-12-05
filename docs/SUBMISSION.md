@@ -8,7 +8,8 @@ Reactive Omni Buildathon, track **Set It and Forget It**.
 | Tagline | The ajo collector you never have to trust. |
 | Repository | https://github.com/Midelcodes/ajochain |
 | Live dashboard | https://ajochain-production.up.railway.app |
-| Demo video (under 3 min) | [[YOUTUBE_URL]] |
+| Demo video (under 3 min) | https://youtu.be/8aG7Qke-xHA |
+| DoraHacks build | https://dorahacks.io/build/53377 |
 | Chains | Reactive Lasna (5318007), Base Sepolia (84532), Unichain Sepolia (1301) |
 
 ## Short description

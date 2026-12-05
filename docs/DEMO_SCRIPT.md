@@ -2,7 +2,7 @@
 
 The demo video is under 3 minutes (target 160 s) and shows one live circle, circle 3, from first join to final payout. Nobody touches the screen during the run: `scripts/src/record.ts` films the [live dashboard](https://ajochain-production.up.railway.app/?circle=3) in headless Chrome while `npm run demo -- clean --skip dayo:1` sends the member transactions, and it scrolls to whatever the demo is doing. `scripts/src/video.ts` then cuts the mp4 and burns in the captions.
 
-Video: [[YOUTUBE_URL]]
+Video: https://youtu.be/8aG7Qke-xHA
 
 ## The circle
 

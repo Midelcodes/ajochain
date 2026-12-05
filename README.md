@@ -4,7 +4,7 @@
 
 Built for the Reactive Omni Buildathon (DoraHacks), track "Set It and Forget It".
 
-**[Live dashboard](https://ajochain-production.up.railway.app)** · **[Demo video]([[YOUTUBE_URL]])** · [Addresses](docs/ADDRESSES.md) · [Loop transactions](docs/LOOP_TXS.md) · [Latency](docs/LATENCY.md) · [Submission](docs/SUBMISSION.md)
+**[Live dashboard](https://ajochain-production.up.railway.app)** · **[Demo video](https://youtu.be/8aG7Qke-xHA)** · DoraHacks build: https://dorahacks.io/build/53377 · [Addresses](docs/ADDRESSES.md) · [Loop transactions](docs/LOOP_TXS.md) · [Latency](docs/LATENCY.md) · [Submission](docs/SUBMISSION.md)
 
 ## The problem
 
