@@ -29,3 +29,13 @@ its trigger.
 
 | Step | Trigger -> Lasna | Trigger -> callback |
 |---|---:|---|
+
+## clean (circle 3), 2026-12-05T12:38:18.222Z
+
+| Step | Trigger -> Lasna | Trigger -> callback |
+|---|---:|---|
+| Roster full -> activate | -1 s | Base Sepolia 1 s, Unichain Sepolia 2 s |
+| Round 0: last payment -> pot paid | 0 s | Base Sepolia 1 s, Unichain Sepolia 2 s |
+| Round 1: deadline, dayo defaulted | 11 s | Base Sepolia 12 s, Unichain Sepolia 13 s |
+| Round 2: last payment -> pot paid | 0 s | Base Sepolia 2 s, Unichain Sepolia 3 s |
+| Round 3: last payment -> pot paid | -1 s | Base Sepolia 1 s, Unichain Sepolia 2 s |

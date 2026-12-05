@@ -1,0 +1,375 @@
+{
+  "plan": "clean",
+  "circleId": "3",
+  "startedAt": "2026-12-05T12:38:18.222Z",
+  "steps": [
+    {
+      "label": "Roster full -> activate",
+      "origins": [
+        {
+          "chain": "base",
+          "hash": "0xc085aab4472fdf4fbfce5865f45ce519c38ba475c8da46b1a685e71481b11313",
+          "time": 1796474317,
+          "member": "ada"
+        },
+        {
+          "chain": "base",
+          "hash": "0x980143d51bba618552fa01f8edc4f7cf17d4f5becb1457bfe9ca7f5240ef27b0",
+          "time": 1796474324,
+          "member": "bola"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0xe7526f3546f42bc9ddf7494f39ed39c963811b808506eed31fbca24584ec3047",
+          "time": 1796474332,
+          "member": "chidi"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x470a26532fac109a1acb3f2bafd48790389d90141b27a15c219caabc7036ad84",
+          "time": 1796474343,
+          "member": "dayo"
+        }
+      ],
+      "callbacks": [
+        {
+          "chain": "base",
+          "hash": "0x775a66cdf1135bf50b958c101d2db0dea5ca66c4b16228cdf7971ef9365d6ff8",
+          "time": 1796474344
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x23bd45e9811b5ecc28dca465263f328fcd04a0886d54eb3d2399956ac491b5b9",
+          "time": 1796474345
+        }
+      ],
+      "lasna": {
+        "chain": "lasna",
+        "hash": "0x56fdf27a68b6aea0c36d4e9ea52a53b310ba5f7afdb28498c7ece9f23dca277d",
+        "time": 1796474342
+      },
+      "reactions": [
+        {
+          "chain": "lasna",
+          "hash": "0xa3a6c6b0b685c4ed03cd781a843070b90eb5a8d7d83595ca5536fe6dac15aa41",
+          "time": 1796474317
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x5d993593c1fd5aa2df1ca8af637a37e6ed248c0d9acb444e6a4157a45a3b7d63",
+          "time": 1796474323
+        },
+        {
+          "chain": "lasna",
+          "hash": "0xe0c567d78f6ac8ab187d6a10d27b799a15f284483d104dc8afbf4afa3493b5f9",
+          "time": 1796474332
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x56fdf27a68b6aea0c36d4e9ea52a53b310ba5f7afdb28498c7ece9f23dca277d",
+          "time": 1796474342
+        }
+      ]
+    },
+    {
+      "label": "Round 0: last payment -> pot paid",
+      "origins": [
+        {
+          "chain": "base",
+          "hash": "0xa0c838ea59d5f06b869206bd17f6c94405bdcb686b8fb06c0bc0d2ab987a776a",
+          "time": 1796474394,
+          "member": "ada"
+        },
+        {
+          "chain": "base",
+          "hash": "0x6d1c299a6dd3e908cdbd6cd2113aa3067967e9bd918af9fa96d8f7a60ae33a17",
+          "time": 1796474399,
+          "member": "bola"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0xe75cb89729a90547d33ce76c189c536c597aee1b554248a84f1d5b26db4461dd",
+          "time": 1796474405,
+          "member": "chidi"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x95c9b0a012454476b188824b73640058a8823abcfb35180756c5591935d32bfd",
+          "time": 1796474417,
+          "member": "dayo"
+        }
+      ],
+      "callbacks": [
+        {
+          "chain": "base",
+          "hash": "0xfb827339b206d6c2d62025ac2830eb4d29779656e49a34798d1474027e389a30",
+          "time": 1796474418,
+          "note": "(200 mUSDC to 0xD39340…)"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x44cf687b907d0b682eff27d5c42d7726fbb9a983d2c3dc40cf1e9eae124ea07b",
+          "time": 1796474419,
+          "note": "(200 mUSDC to 0xD39340…)"
+        }
+      ],
+      "lasna": {
+        "chain": "lasna",
+        "hash": "0x1f61fd385383aa28cefa8fe8002a264db1901f3a0865865b7a8748ed7a9d7cfe",
+        "time": 1796474417,
+        "note": "ALL_PAID"
+      },
+      "reactions": [
+        {
+          "chain": "lasna",
+          "hash": "0xb2b3cc4e8f0c10c594abb94548169cfac5fc3e1addb6f65d0452af164f5be7a0",
+          "time": 1796474394
+        },
+        {
+          "chain": "lasna",
+          "hash": "0xa1bd411167e5bd4a9560dc665ea204f928c762d67d9e5a903d41027c727392b5",
+          "time": 1796474398
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x3127122b2abcdd31f09966e73d2df6fe23c8248cf93c54b7568f62133ce76fe0",
+          "time": 1796474405
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x1f61fd385383aa28cefa8fe8002a264db1901f3a0865865b7a8748ed7a9d7cfe",
+          "time": 1796474417
+        }
+      ]
+    },
+    {
+      "label": "Round 1: deadline, dayo defaulted",
+      "origins": [
+        {
+          "chain": "base",
+          "hash": "0xc4722dbb580b96d7271886a3c96f56075e7b7cce7705d8cdb97e3ceb419b318b",
+          "time": 1796474467,
+          "member": "ada"
+        },
+        {
+          "chain": "base",
+          "hash": "0xdccf61ce07e9223e5cc88053ec877d0f0d4fab883a47aecbc5c88d63a6dc7bef",
+          "time": 1796474473,
+          "member": "bola"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0xf30fbbd9d07d371b78c89a5d6cbb575cf66c6bfcf105b9769895b687779f0990",
+          "time": 1796474480,
+          "member": "chidi"
+        }
+      ],
+      "callbacks": [
+        {
+          "chain": "base",
+          "hash": "0x1482f9333265c000283fe7b38f3f467daae53e3a950955195f43b01555cd8a0f",
+          "time": 1796474539,
+          "note": "(200 mUSDC to 0xc34cc2…)"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0xb9efa1a20d476fd219ca31fb062612ccae6c0ed8f47b16518dd4b6b2a3be4a50",
+          "time": 1796474540,
+          "note": "(200 mUSDC to 0xc34cc2…) incl. 100 mUSDC per defaulter from collateral"
+        }
+      ],
+      "dueAt": 1796474527,
+      "lasna": {
+        "chain": "lasna",
+        "hash": "0xf1742ed9367a8860f3e2daee48755e494dfdcb0f83d1e2a2537bf83a8a5f44d6",
+        "time": 1796474538,
+        "note": "DEADLINE"
+      },
+      "reactions": [
+        {
+          "chain": "lasna",
+          "hash": "0x5f780564b00653967950615fb3935866a59315fe60ba01cac0a564e6523747f1",
+          "time": 1796474467
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x24ee2e120868b50bebc894609eed4ebc129e79199f51de02ee0bb2b0ffaf26e7",
+          "time": 1796474473
+        },
+        {
+          "chain": "lasna",
+          "hash": "0xbddac95c5df365427119dec5fedee8e46ee22ea08bde9e389df2e74fcf90058c",
+          "time": 1796474479
+        }
+      ]
+    },
+    {
+      "label": "Round 2: last payment -> pot paid",
+      "origins": [
+        {
+          "chain": "base",
+          "hash": "0x39d488938dd69823eaf034b97c884e2df7edaad688a794832a6334c8548e8d58",
+          "time": 1796474571,
+          "member": "ada"
+        },
+        {
+          "chain": "base",
+          "hash": "0x1f2954ca77e68cbe04cae93be55d1910bf5e6d348c331a58f22f9ac0f2f9fd33",
+          "time": 1796474575,
+          "member": "bola"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x0fafe64b5d5b0daea575468e7ca30dbea91d3135ec12ad63a27628b07a5b8691",
+          "time": 1796474580,
+          "member": "chidi"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x4a05c25766ccfd2bde7964948f14697c1f6947349b8a12c471723d6f4babf076",
+          "time": 1796474587,
+          "member": "dayo"
+        }
+      ],
+      "callbacks": [
+        {
+          "chain": "base",
+          "hash": "0xf8fd884fb5d3b4aaa83a1d219688c6c34c4b6d8e20b6cf5ed1c969fa0ff02655",
+          "time": 1796474589,
+          "note": "(200 mUSDC to 0x7e8A23…)"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0xc28c795081682b0ad6c333bc629a3dcc4d5fa813155e778759a7b5fceeb898c6",
+          "time": 1796474590,
+          "note": "(200 mUSDC to 0x7e8A23…)"
+        }
+      ],
+      "lasna": {
+        "chain": "lasna",
+        "hash": "0xe330ca390ed012c5cdcbd9834990ef0aab74856b4a9420bbb9535b253803ea9c",
+        "time": 1796474587,
+        "note": "ALL_PAID"
+      },
+      "reactions": [
+        {
+          "chain": "lasna",
+          "hash": "0x58658d6d7e2a9770187460ad1f3d2c51c5f94bc4f71680407790ef5f04c02e78",
+          "time": 1796474571
+        },
+        {
+          "chain": "lasna",
+          "hash": "0xdd4cfc0ee8e4f4b6a93d323d04a99a6d64f11d275e1003415b6e23f4cd81fd02",
+          "time": 1796474575
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x3f5d13f112dfd16136a8003e06dd79687a4f72b5c8bc5b4cd45cef5efa62881c",
+          "time": 1796474579
+        },
+        {
+          "chain": "lasna",
+          "hash": "0xe330ca390ed012c5cdcbd9834990ef0aab74856b4a9420bbb9535b253803ea9c",
+          "time": 1796474587
+        }
+      ]
+    },
+    {
+      "label": "Round 3: last payment -> pot paid",
+      "origins": [
+        {
+          "chain": "base",
+          "hash": "0x06e370a200126bd591e6a4a22f3813fe87dfe6785db99a287b9e59192f176a31",
+          "time": 1796474613,
+          "member": "ada"
+        },
+        {
+          "chain": "base",
+          "hash": "0xa92a43ba514dcf4eaaf21874c344b3c402b00a7eca0924d07d0b271236f0187a",
+          "time": 1796474618,
+          "member": "bola"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x59d7846ca714dec96d8c649d92a07f7903affd3381d97da63d438a6add8dacf9",
+          "time": 1796474624,
+          "member": "chidi"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x01b5bba07aa0cbac53c6d603e7ef3e37d857cfa84118b6ea65de62a5d2008128",
+          "time": 1796474633,
+          "member": "dayo"
+        }
+      ],
+      "callbacks": [
+        {
+          "chain": "base",
+          "hash": "0xa46992e768d3c643eeee505315acdf63e03259daf22ab44f64a0f0fca19ad1b4",
+          "time": 1796474634,
+          "note": "(200 mUSDC to 0x3f2942…)"
+        },
+        {
+          "chain": "unichain",
+          "hash": "0x29912c3425f76d949da2b911838b7f4dc1138a49e55950648ee5e72a72f71a22",
+          "time": 1796474635,
+          "note": "(200 mUSDC to 0x3f2942…)"
+        }
+      ],
+      "lasna": {
+        "chain": "lasna",
+        "hash": "0xa8df74c708540b7a6efdcacd17a37ea7cd60ffbbb146dc324668b5038f509265",
+        "time": 1796474632,
+        "note": "ALL_PAID"
+      },
+      "reactions": [
+        {
+          "chain": "lasna",
+          "hash": "0xd1dcbcbbb38b768ea5ce8953cd4fcdd6096a52051a8de58608b7e3dc3ba0d50f",
+          "time": 1796474613
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x67f4555565f8c1db9acbc353f46d89e6c7c1aa88131cbacd0197c99227cc3e36",
+          "time": 1796474617
+        },
+        {
+          "chain": "lasna",
+          "hash": "0x8c81a4119817837eb032e933827af9c1fce4539021c1eb481e366f309c6e8b29",
+          "time": 1796474623
+        },
+        {
+          "chain": "lasna",
+          "hash": "0xa8df74c708540b7a6efdcacd17a37ea7cd60ffbbb146dc324668b5038f509265",
+          "time": 1796474632
+        }
+      ]
+    },
+    {
+      "label": "Dayo joins circle 4 on Base: rejected, HasDefaults(1)",
+      "origins": [
+        {
+          "chain": "base",
+          "hash": "0x30a5cbfd668fcc5a8747ae770eed2c9676b89e6d45171f91ea0bb80ba858a9f9",
+          "time": 1796474660,
+          "member": "dayo",
+          "note": "(rejected, HasDefaults(1))"
+        }
+      ],
+      "callbacks": []
+    },
+    {
+      "label": "Efe joins circle 4 on Base: accepted",
+      "origins": [
+        {
+          "chain": "base",
+          "hash": "0x9282a317819bc2979f833a20004bbc5486a3fbe779b8f84daf1dbbaffbd3e517",
+          "time": 1796474663,
+          "member": "efe",
+          "note": "(accepted)"
+        }
+      ],
+      "callbacks": []
+    }
+  ]
+}

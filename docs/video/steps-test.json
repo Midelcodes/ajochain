@@ -1,0 +1,79 @@
+{
+  "video": "raw-test.webm",
+  "dashboard": "https://ajochain-production.up.railway.app/?circle=3",
+  "steps": [
+    {
+      "name": "load:dashboard",
+      "t": 0
+    },
+    {
+      "name": "view:dashboard",
+      "t": 7.5
+    },
+    {
+      "name": "joins",
+      "t": 7.5
+    },
+    {
+      "name": "activated",
+      "t": 10.7
+    },
+    {
+      "name": "round1-wait",
+      "t": 13.4
+    },
+    {
+      "name": "explore-start",
+      "t": 13.4
+    },
+    {
+      "name": "load:lasna",
+      "t": 13.4
+    },
+    {
+      "name": "view:lasna",
+      "t": 34.1
+    },
+    {
+      "name": "view-end:lasna",
+      "t": 37.1
+    },
+    {
+      "name": "load:base",
+      "t": 37.1
+    },
+    {
+      "name": "view:base",
+      "t": 48.2
+    },
+    {
+      "name": "view-end:base",
+      "t": 51.2
+    },
+    {
+      "name": "explore-end",
+      "t": 51.2
+    },
+    {
+      "name": "load:dashboard",
+      "t": 51.2
+    },
+    {
+      "name": "view:dashboard",
+      "t": 55.3
+    },
+    {
+      "name": "round1-settled",
+      "t": 56.5
+    },
+    {
+      "name": "final-verify",
+      "t": 56.5
+    },
+    {
+      "name": "end",
+      "t": 59.2
+    }
+  ],
+  "txs": {}
+}
