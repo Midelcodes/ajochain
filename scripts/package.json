@@ -1,0 +1,20 @@
+{
+  "name": "ajochain-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wallets": "tsx src/wallets.ts",
+    "preflight": "tsx src/preflight.ts",
+    "typecheck": "tsc --noEmit",
+    "balances": "tsx src/balances.ts"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
