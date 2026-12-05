@@ -4,16 +4,23 @@
   },
   "base": {
     "circles": {
+      "1": "0xd883fa4471358febd03a35185364f69230768791",
+      "2": "0x78bcc0cd9c74e678c138e68c29d5d3995a91d60b",
       "10": "0x65d5fa055fb9a97ab0acfd7db2dc881f98bb4c29"
     },
     "MockUSDC": "0x3b845db881c5517fa8a02529521a5513e6495dcd",
     "AjoReputation": "0x3d87a4a45f37cc5f49fb4d1a9cd1a1f68bc3f983"
   },
   "unichain": {
-    "circles": {}
+    "circles": {
+      "1": "0x65d5fa055fb9a97ab0acfd7db2dc881f98bb4c29"
+    },
+    "MockUSDC": "0x3b845db881c5517fa8a02529521a5513e6495dcd",
+    "AjoReputation": "0x3d87a4a45f37cc5f49fb4d1a9cd1a1f68bc3f983"
   },
   "registered": [
-    "10"
+    "10",
+    "1"
   ],
   "txs": {
     "deploy AjoReactive on lasna": {
@@ -39,6 +46,22 @@
     "registerCircle 10": {
       "chain": "lasna",
       "hash": "0x32c1c32a7d3c9b9a2b4678c5f960723ab22f70399bae59580f4b29b1b43eeff2"
+    },
+    "addWriter base circle 1": {
+      "chain": "base",
+      "hash": "0x5b99a26350202f94c861231678e3175bd9cd19a2bf2c544db0101a3c81461e8f"
+    },
+    "addWriter unichain circle 1": {
+      "chain": "unichain",
+      "hash": "0xc705bae2806bda2c6d0a29214bc150a650f17e86cdfa3322ae64935f7eea408a"
+    },
+    "registerCircle 1": {
+      "chain": "lasna",
+      "hash": "0xf98df5f72d548894b64e2e15d5e1d4f53c48157091a99afc58d15302687b0a61"
+    },
+    "addWriter base circle 2": {
+      "chain": "base",
+      "hash": "0xe80d48532d59205fe40d7cbbca9463ce48ab86717be89451c54b11d4a8c5616d"
     }
   }
 }

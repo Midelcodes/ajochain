@@ -44,12 +44,17 @@ export function saveRun(run: Run): string {
   return file;
 }
 
+/** Most recent run of `plan`, for resuming a circle that is already under way. */
+export function latestRun(plan: string): Run | undefined {
+  return loadRuns().filter((r) => r.plan === plan).at(-1);
+}
+
 function loadRuns(): Run[] {
   if (!existsSync(RUNS_DIR)) return [];
   return readdirSync(RUNS_DIR)
     .filter((f) => f.endsWith(".json"))
-    .sort()
-    .map((f) => JSON.parse(readFileSync(resolve(RUNS_DIR, f), "utf8")) as Run);
+    .map((f) => JSON.parse(readFileSync(resolve(RUNS_DIR, f), "utf8")) as Run)
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 }
 
 const link = (t: TxRef) => `[\`${t.hash.slice(0, 12)}…\`](${txUrl(t.chain, t.hash)})`;
@@ -102,6 +107,7 @@ export function writeReports(): void {
       const callbacks = step.callbacks.map((c) => `${chainName(c.chain)} ${link(c)}${c.note ? ` ${c.note}` : ""}`);
       loop.push(`| ${step.label} | ${origin} | ${lasna} | ${callbacks.join("<br>") || "-"} |`);
 
+      if (!step.lasna && !step.callbacks.length) continue; // no reactive loop to time
       const t = timings(step);
       const cb = step.callbacks.map((c, i) => `${chainName(c.chain)} ${t.toCallbacks[i]} s`).join(", ");
       latency.push(`| ${step.label} | ${t.toLasna ?? "-"} s | ${cb || "-"} |`);

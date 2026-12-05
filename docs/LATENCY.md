@@ -14,3 +14,18 @@ its trigger.
 | Roster full -> activate | -1 s | Base Sepolia 1 s |
 | Round 0: last payment -> pot paid | 0 s | Base Sepolia 2 s |
 | Round 1: last payment -> pot paid | -1 s | Base Sepolia 1 s |
+
+## main (circle 1), 2026-12-05T11:13:10.838Z
+
+| Step | Trigger -> Lasna | Trigger -> callback |
+|---|---:|---|
+| Roster full -> activate | -1 s | Base Sepolia 1 s, Unichain Sepolia 2 s |
+| Round 0: last payment -> pot paid | -1 s | Base Sepolia 1 s, Unichain Sepolia 2 s |
+| Round 1: deadline, dayo defaulted | 10 s | Base Sepolia 12 s, Unichain Sepolia 13 s |
+| Round 2: deadline, every member defaulted (demo runner was offline; the collector closed the round alone) | 8 s | Base Sepolia 9 s, Unichain Sepolia 10 s |
+| Round 3: last payment -> pot paid | -1 s | Base Sepolia 1 s, Unichain Sepolia 2 s |
+
+## reputation (circle 2), 2026-12-05T11:25:17.865Z
+
+| Step | Trigger -> Lasna | Trigger -> callback |
+|---|---:|---|

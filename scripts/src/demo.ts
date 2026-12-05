@@ -6,6 +6,8 @@
  *   npm run demo -- main [--skip dayo:1]     circle 1 on Base + Unichain; --skip makes a member miss a round
  *   npm run demo -- reputation [--send]      Dayo tries to join circle 2 on Base (expects HasDefaults)
  *   npm run demo -- status <plan>            print the circle's state
+ *   npm run demo -- recover-round <plan> <round> [--skip a,b] <originTx...>
+ *                                            rebuild a settled round's record from its origin txs and events
  *
  * Before each step it checks every vault's ETH float and proxy debt and AjoReactive's lREACT balance and debt,
  * and stops if any is too low.
@@ -15,6 +17,7 @@ import {
   CIRCLES,
   DEBT_ABI,
   GRACE_SECONDS,
+  ROUND_DURATION,
   CALLBACK_PROXY,
   CONTRIBUTION,
   HOME,
@@ -31,7 +34,8 @@ import {
   type MemberName,
 } from "./lib/config.js";
 import { abi, loadDeployments, requireAddress, vaultOf } from "./lib/contracts.js";
-import { saveRun, timings, writeReports, type LoopStep, type Run, type TxRef } from "./lib/report.js";
+import { blockOf, blockTime, findEvent, type Args } from "./lib/observe.js";
+import { latestRun, saveRun, timings, writeReports, type LoopStep, type Run, type TxRef } from "./lib/report.js";
 
 const MIN_VAULT_ETH = parseEther("0.0005");
 const MIN_REACTIVE_LREACT = parseEther("0.2");
@@ -43,7 +47,6 @@ const PHASE_ACTIVE = 1;
 const d = loadDeployments();
 const reactive = requireAddress(d.lasna.AjoReactive, "AjoReactive");
 
-type Args = Record<string, unknown>;
 type State = { phase: number; round: bigint; deadline: bigint };
 
 // ------------------------------------------------------------------ checks
@@ -77,9 +80,9 @@ async function act(chain: DestKey, who: MemberName, address: Address, functionNa
   const hash = await w.writeContract(request);
   const receipt = await pub(chain).waitForTransactionReceipt({ hash });
   if (receipt.status !== "success") throw new Error(`${who} ${functionName} reverted: ${hash}`);
-  const block = await pub(chain).getBlock({ blockNumber: receipt.blockNumber });
+  const time = await blockTime(chain, receipt.blockNumber);
   console.log(`  ${who.padEnd(5)} ${functionName.padEnd(10)} ${txUrl(chain, hash)}`);
-  return { chain, hash, time: Number(block.timestamp), member: who };
+  return { chain, hash, time, member: who };
 }
 
 /** The Lasna reactive tx that recorded each origin tx, found by its event. */
@@ -108,16 +111,6 @@ async function waitFor(what: string, timeoutS: number, done: () => Promise<boole
     await sleep(POLL_MS);
   }
   console.log(` ${Math.round((Date.now() - start) / 1000)} s`);
-}
-
-async function findEvent(chain: ChainKey, address: Address, eventName: string, args: Args, fromBlock: bigint,
-  note?: (a: Args) => string): Promise<TxRef | undefined> {
-  const contractAbi = chain === "lasna" ? abi.reactive : abi.circle;
-  const logs = await pub(chain).getContractEvents({ address, abi: contractAbi, eventName, args, fromBlock });
-  const log = logs.at(-1);
-  if (!log) return undefined;
-  const block = await pub(chain).getBlock({ blockNumber: log.blockNumber! });
-  return { chain, hash: log.transactionHash!, time: Number(block.timestamp), note: note?.((log as unknown as { args: Args }).args) };
 }
 
 async function startBlocks(slots: readonly DestKey[]): Promise<Record<ChainKey, bigint>> {
@@ -201,9 +194,16 @@ async function roundPhase(id: bigint, slots: readonly DestKey[], members: readon
       return true;
     });
 
+  return collectRound(id, slots, round, origins, from, missed ? { members: [skip!.member], deadline } : undefined);
+}
+
+/** Builds a settled round's record: Lasna decision, per-origin Lasna reactions, and the callbacks on each chain. */
+async function collectRound(id: bigint, slots: readonly DestKey[], round: bigint, origins: TxRef[],
+  from: Record<ChainKey, bigint>, missed?: { members: MemberName[]; deadline: bigint }): Promise<LoopStep> {
+  const who = missed && missed.members.length === CIRCLES.main.members.length ? "every member" : missed?.members.join(", ");
   const step: LoopStep = {
-    label: missed ? `Round ${round}: deadline, ${skip!.member} defaults` : `Round ${round}: last payment -> pot paid`,
-    origins, callbacks: [], dueAt: missed ? Number(deadline + GRACE_SECONDS) : undefined,
+    label: missed ? `Round ${round}: deadline, ${who} defaulted` : `Round ${round}: last payment -> pot paid`,
+    origins, callbacks: [], dueAt: missed ? Number(missed.deadline + GRACE_SECONDS) : undefined,
   };
   step.lasna = await findEvent("lasna", reactive, "RoundSettled", { circleId: id, round }, from.lasna,
     (a) => `${["ALL_PAID", "DEADLINE"][Number(a.reason)]}`);
@@ -213,8 +213,8 @@ async function roundPhase(id: bigint, slots: readonly DestKey[], members: readon
     const vault = vaultOf(d, chain, id);
     const cb = await findEvent(chain, vault, "PotPaid", { circleId: id, round }, from[chain],
       (a) => `(${Number(a.amount as bigint) / 1e6} mUSDC to ${String(a.recipient).slice(0, 8)}…)`);
-    const covered = missed ? await findEvent(chain, vault, "DefaultCovered", { circleId: id, round }, from[chain],
-      (a) => `incl. ${Number(a.amount as bigint) / 1e6} mUSDC from ${String(a.member).slice(0, 8)}…'s collateral`) : undefined;
+    const covered = missed && missed.members.some((m) => HOME[m] === chain) ? await findEvent(chain, vault, "DefaultCovered", { circleId: id, round }, from[chain],
+      (a) => `incl. ${Number(a.amount as bigint) / 1e6} mUSDC per defaulter from collateral`) : undefined;
     if (cb && covered) cb.note = `${cb.note} ${covered.note}`;
     if (cb) step.callbacks.push(cb);
   }
@@ -246,9 +246,9 @@ async function reputationDemo(send: boolean): Promise<void> {
     const w = wallet("base", "dayo");
     const hash: Hex = await w.writeContract({ address: vault, abi: abi.circle, functionName: "join", gas: 200_000n, chain: w.chain, account: w.account });
     const receipt = await pub("base").waitForTransactionReceipt({ hash });
-    const block = await pub("base").getBlock({ blockNumber: receipt.blockNumber });
+    const time = await blockTime("base", receipt.blockNumber);
     console.log(`  on-chain attempt: ${receipt.status} ${txUrl("base", hash)}`);
-    const attempt: TxRef = { chain: "base", hash, time: Number(block.timestamp), member: "dayo",
+    const attempt: TxRef = { chain: "base", hash, time, member: "dayo",
       note: `(${receipt.status}: HasDefaults(${record}))` };
     saveRun({ plan: "reputation", circleId: id.toString(), startedAt: new Date().toISOString(),
       steps: [{ label: "Dayo joins circle 2 on Base after defaulting in circle 1", origins: [attempt], callbacks: [] }] });
@@ -265,12 +265,60 @@ async function status(plan: CirclePlan): Promise<void> {
   if (plan !== "reputation") await checkHealth(id, slots).then(() => console.log("health: ok"));
 }
 
+/** Rebuilds the record of a round that settled while the runner was not recording it (e.g. after an RPC error). */
+async function recoverRound(plan: CirclePlan, round: bigint, defaulters: MemberName[], hashes: Hex[]): Promise<void> {
+  const { id, slots } = CIRCLES[plan];
+  const run = latestRun(plan);
+  const prevLabel = round === 0n ? "Roster" : `Round ${round - 1n}:`;
+  const prevIndex = run?.steps.findIndex((s) => s.label.startsWith(prevLabel)) ?? -1;
+  const prev = run?.steps[prevIndex];
+  if (!run || !prev?.lasna) throw new Error(`No recorded step before round ${round} in the latest ${plan} run`);
+
+  const memberOf = new Map(CIRCLES[plan].members.map((m) => [account(m).address.toLowerCase(), m]));
+  const origins: TxRef[] = [];
+  for (const hash of hashes) {
+    const chain = await chainOfTx(slots, hash);
+    const tx = await pub(chain).getTransaction({ hash });
+    const receipt = await pub(chain).getTransactionReceipt({ hash });
+    origins.push({ chain, hash, time: await blockTime(chain, receipt.blockNumber), member: memberOf.get(tx.from.toLowerCase()) });
+  }
+
+  const from = { lasna: await blockOf("lasna", prev.lasna.hash) } as Record<ChainKey, bigint>;
+  for (const cb of prev.callbacks) from[cb.chain] = await blockOf(cb.chain, cb.hash);
+  // On Lasna the next deadline is the settling block's timestamp + roundDuration.
+  const missed = defaulters.length ? { members: defaulters, deadline: BigInt(prev.lasna.time) + ROUND_DURATION } : undefined;
+
+  const step = await collectRound(id, slots, round, origins, from, missed);
+  run.steps.splice(prevIndex + 1, 0, step);
+  saveRun(run);
+  writeReports();
+}
+
+async function chainOfTx(slots: readonly DestKey[], hash: Hex): Promise<DestKey> {
+  for (const chain of slots) {
+    try {
+      await pub(chain).getTransactionReceipt({ hash });
+      return chain;
+    } catch {
+      // not on this chain
+    }
+  }
+  throw new Error(`${hash} not found on ${slots.join(" or ")}`);
+}
+
 // ------------------------------------------------------------------- main
 
 async function main() {
   const [command, ...rest] = process.argv.slice(2);
   if (command === "reputation") return reputationDemo(rest.includes("--send"));
   if (command === "status") return status(rest[0] as CirclePlan);
+  if (command === "recover-round") {
+    const [plan, round, ...more] = rest;
+    const skipAt = more.indexOf("--skip");
+    const defaulters = skipAt >= 0 ? (more[skipAt + 1].split(",") as MemberName[]) : [];
+    const hashes = more.filter((h, i) => h.startsWith("0x") && i !== skipAt + 1) as Hex[];
+    return recoverRound(plan as CirclePlan, BigInt(round), defaulters, hashes);
+  }
   if (command !== "proof" && command !== "main") throw new Error("Usage: npm run demo -- <proof|main|reputation|status>");
 
   const { id, slots, members } = CIRCLES[command];
@@ -279,7 +327,10 @@ async function main() {
     ? { member: skipArg.split(":")[0] as MemberName, round: BigInt(skipArg.split(":")[1]) }
     : undefined;
 
-  const run: Run = { plan: command, circleId: id.toString(), startedAt: new Date().toISOString(), steps: [] };
+  const active = (await stateOf(slots[0], vaultOf(d, slots[0], id))).phase >= PHASE_ACTIVE;
+  // A circle already under way continues its latest run, so one circle is one record.
+  const run: Run = (active && latestRun(command)) ||
+    { plan: command, circleId: id.toString(), startedAt: new Date().toISOString(), steps: [] };
   const persist = () => {
     saveRun(run);
     writeReports();

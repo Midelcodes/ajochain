@@ -1,0 +1,20 @@
+{
+  "plan": "reputation",
+  "circleId": "2",
+  "startedAt": "2026-12-05T11:25:17.865Z",
+  "steps": [
+    {
+      "label": "Dayo joins circle 2 on Base after defaulting in circle 1",
+      "origins": [
+        {
+          "chain": "base",
+          "hash": "0x08a8cd7350df0268452045f6f4422bc20539cf905d500d5f563fb508fbe00b26",
+          "time": 1796469918,
+          "member": "dayo",
+          "note": "(reverted: HasDefaults(2))"
+        }
+      ],
+      "callbacks": []
+    }
+  ]
+}
