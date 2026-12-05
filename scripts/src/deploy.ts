@@ -42,7 +42,7 @@ const VAULT_FUNDING = parseEther(process.env.VAULT_FUNDING ?? "0.005");
 
 const d: Deployments = loadDeployments();
 
-async function deploy(chain: ChainKey, name: ContractName, args: unknown[], value = 0n): Promise<Address> {
+async function deploy(chain: ChainKey, name: ContractName, args: unknown[], value = 0n, label = `deploy ${name} on ${chain}`): Promise<Address> {
   const { abi: contractAbi, bytecode } = artifact(name);
   const w = wallet(chain, "deployer");
   const hash = await w.deployContract({ abi: contractAbi, bytecode, args, value, chain: w.chain, account: w.account });
@@ -99,7 +99,7 @@ async function ensureVault(chain: DestKey, circleId: bigint, totalMembers: numbe
     console.log(`Deploying AjoCircle ${circleId} on ${chain} with ${formatEther(VAULT_FUNDING)} ETH`);
     const args = [CALLBACK_PROXY[chain], reactive, token, reputation, circleId, CONTRIBUTION,
       collateralFor(totalMembers), BigInt(totalMembers)];
-    d[chain].circles[key] = await deploy(chain, "AjoCircle", args, VAULT_FUNDING);
+    d[chain].circles[key] = await deploy(chain, "AjoCircle", args, VAULT_FUNDING, `deploy AjoCircle ${circleId} on ${chain}`);
     saveDeployments(d);
     await send(chain, `addWriter ${chain} circle ${circleId}`, reputation, abi.reputation, "addWriter",
       [d[chain].circles[key]]);

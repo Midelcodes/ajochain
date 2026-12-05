@@ -1,7 +1,7 @@
 /**
  * Moves testnet funds from the deployer. Every command tops up to a target; it never sends more than needed.
  *
- *   npm run fund -- members [eth]              gas for each member on their home chain (default 0.002 ETH)
+ *   npm run fund -- members [eth] [chain]      gas for each member on their home chain (default 0.002 ETH)
  *   npm run fund -- dayo-base [eth]            gas for Dayo on Base, for the circle 2 rejection demo
  *   npm run fund -- vault <chain> <id> <eth>   top up a vault's callback-fee float
  *   npm run fund -- reactive <lREACT>          top up AjoReactive on Lasna
@@ -38,8 +38,9 @@ async function main() {
   switch (command) {
     case "members": {
       const target = parseEther(args[0] ?? "0.002");
+      const only = args[1] as DestKey | undefined;
       for (const [name, chain] of Object.entries(HOME) as [MemberName, DestKey][]) {
-        await topUp(chain, account(name).address, target, name);
+        if (!only || chain === only) await topUp(chain, account(name).address, target, name);
       }
       break;
     }
