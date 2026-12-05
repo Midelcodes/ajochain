@@ -2,6 +2,7 @@
 
 export const generated = {
   "repo": "https://github.com/Midelcodes/ajochain",
+  "dashboard": "https://ajochain-production.up.railway.app",
   "reactive": {
     "address": "0x3b845db881c5517fa8a02529521a5513e6495dcd",
     "startBlock": 10007853

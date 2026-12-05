@@ -105,5 +105,6 @@
       "chain": "base",
       "hash": "0x0096200718568c874dc574e7ba05719fd66d42ece0ef73089d8a34e1251e0df5"
     }
-  }
+  },
+  "dashboard": "https://ajochain-production.up.railway.app"
 }
